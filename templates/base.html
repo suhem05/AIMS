@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AIMS WEB{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        /* Custom Dashboard Styling */
+        .sidebar {
+            min-height: 100vh;
+            background: #f8f9fa;
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .nav-link.active {
+            background-color: #007bff !important;
+            color: #fff !important;
+            font-weight: bold;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(0, 123, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-item {
+            background-color: #f4f4f9;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-item h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .dashboard-item p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        canvas {
+            width: 100% !important;
+            max-width: 250px;
+            height: 200px !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">AIMS Web</a>n class="btn btn-outline-light" type="submit">Search</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-md-block bg-light sidebar">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}"
+                                href="/dashboard">
+                                🏠 Dashboard
+                            </a>
+                        </li>
+
+                        {% if request.user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/upload_rfid/' %}active{% endif %}"
+                                href="/database_admin/upload_rfid">
+                                🔄 Upload RFID Data
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/upload_product/' %}active{% endif %}"
+                                href="/database_admin/upload_product">
+                                📋 Upload Product Data
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/upload_stock/' %}active{% endif %}"
+                                href="/database_admin/upload_stock">
+                                📊 Upload Stock Data
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/add_rfid/' %}active{% endif %}"
+                                href="/database_admin/add_rfid">
+                                ➕ Add RFID Cards
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/rfid_list/' %}active{% endif %}"
+                                href="/database_admin/rfid_list">
+                                📟 RFID Card List
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/add_product/' %}active{% endif %}"
+                                href="/database_admin/add_product">
+                                ➕ Add Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/product_list/' %}active{% endif %}"
+                                href="/database_admin/product_list">
+                                📦 Product List
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/database_admin/stock-movement/' %}active{% endif %}"
+                                href="/database_admin/stock-movement">
+                                📈 Stock Movement
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-danger {% if request.path == '/auth/signout/' %}active{% endif %}"
+                                href="/auth/signout">
+                                🚪 Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main role="main" class="col-md-10 ms-sm-auto px-md-4">
+                {% block content %}
+                {% endblock content %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Auto-dismiss alerts after 5 seconds
+            setTimeout(function () {
+                $(".alert").fadeOut("slow");
+            }, 5000);
+        });
+    </script>
+
+</body>
+
+</html>
